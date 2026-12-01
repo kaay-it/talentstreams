@@ -12,6 +12,7 @@
 - **Vercel Blob** — приватное хранилище файлов резюме
 - **SendPulse** — email-рассылки (адресные книги, кампании, merge-теги), транзакционные письма кандидатам (SMTP API) и Telegram-бот работодателей
 - **Vercel Analytics** (`@vercel/analytics`) — подключена в `app/layout.tsx`, работает автоматически после деплоя на Vercel, смотреть в дашборде Vercel (вкладка Analytics)
+- **Vercel Speed Insights** (`@vercel/speed-insights`) — подключена в `app/layout.tsx` рядом с Analytics, тот же бесплатный тариф, метрики (Core Web Vitals) смотреть в дашборде Vercel (вкладка Speed Insights)
 - **Tailwind CSS + lucide-react**
 
 ## Переменные окружения
