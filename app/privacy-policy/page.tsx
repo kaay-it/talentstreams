@@ -21,11 +21,6 @@ export default function PrivacyPolicyPage() {
           <p className="font-medium text-foreground">{PD_OPERATOR.name}</p>
           <p>ИНН: {PD_OPERATOR.inn}</p>
           <p>Юридический адрес: {PD_OPERATOR.legalAddress}</p>
-          <p>Р/с: {PD_OPERATOR.bankAccount}</p>
-          <p>
-            Банк: {PD_OPERATOR.bankName}, МФО {PD_OPERATOR.mfo}
-          </p>
-          <p>Адрес банка: {PD_OPERATOR.bankAddress}</p>
           <p>
             Email по вопросам обработки персональных данных:{" "}
             <a className="underline hover:text-foreground" href={`mailto:${PD_CONTACT_EMAIL}`}>

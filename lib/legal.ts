@@ -3,10 +3,6 @@ export const PD_OPERATOR = {
   inn: "310105384",
   legalAddress:
     "Республика Узбекистан, г. Ташкент, Юнусабадский р-н, Буйук Турон МФЙ, ул. Ниезбек йули, д. 7",
-  bankAccount: "20214000605598593001 (UZS)",
-  bankName: 'АКБ «Asia Alliance Bank»',
-  mfo: "01095",
-  bankAddress: "г. Ташкент, ул. Махтумкули, 2А",
 } as const
 
 export const PD_CONTACT_EMAIL = "privacy@talentlabstreams.com"
