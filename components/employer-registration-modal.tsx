@@ -7,6 +7,7 @@ import { registerEmployer, type EmployerData } from "@/app/actions"
 import { useLocale } from "@/components/language-provider"
 import { employerFormDict } from "@/lib/i18n/employer-form"
 import { CompanyAutocompleteInput } from "@/components/company-autocomplete-input"
+import { PdConsentLinks } from "@/components/pd-consent-links"
 
 export const CONTACT_OPTIONS = [
   { value: "email", label: "Email" },
@@ -534,7 +535,10 @@ export function EmployerRegistrationModal({
                       onChange={(e) => setConsent(e.target.checked)}
                       className="mt-0.5 size-4 shrink-0 accent-primary"
                     />
-                    <span className="text-sm leading-snug text-muted-foreground">{t.consent}</span>
+                    <span className="text-sm leading-snug text-muted-foreground">
+                      {t.consent}
+                      <PdConsentLinks />
+                    </span>
                   </label>
 
                   {status === "error" && (

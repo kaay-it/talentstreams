@@ -6,6 +6,7 @@ import { X, Check, Paperclip, Loader2 } from "lucide-react"
 import { registerCandidate } from "@/app/actions"
 import { useLocale } from "@/components/language-provider"
 import { candidateFormDict } from "@/lib/i18n/candidate-form"
+import { PdConsentLinks } from "@/components/pd-consent-links"
 
 const inputCls =
   "w-full rounded-lg border bg-background px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/30"
@@ -271,7 +272,10 @@ export function CandidateRegistrationModal() {
                       onChange={(e) => setConsent(e.target.checked)}
                       className="mt-0.5 size-4 shrink-0 accent-primary"
                     />
-                    <span className="text-sm leading-snug text-muted-foreground">{t.consent}</span>
+                    <span className="text-sm leading-snug text-muted-foreground">
+                      {t.consent}
+                      <PdConsentLinks />
+                    </span>
                   </label>
 
                   {status === "error" && (
