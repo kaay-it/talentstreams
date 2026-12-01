@@ -17,8 +17,8 @@ export default function PrivacyPolicyPage() {
         </p>
         <p>1.2. Политика разработана в соответствии с {PD_LAW_CITATION} и иными применимыми нормативными актами Республики Узбекистан в области защиты персональных данных.</p>
         <p>1.3. Оператором персональных данных (далее — «Оператор») является:</p>
-        <div className="rounded-lg border bg-muted/40 p-4 text-sm leading-relaxed">
-          <p className="font-medium text-foreground">{PD_OPERATOR.name}</p>
+        <div className="rounded-lg border bg-muted/40 p-4 text-sm leading-relaxed print:bg-white print:text-black">
+          <p className="font-medium text-foreground print:text-black">{PD_OPERATOR.name}</p>
           <p>ИНН: {PD_OPERATOR.inn}</p>
           <p>Юридический адрес: {PD_OPERATOR.legalAddress}</p>
           <p>
