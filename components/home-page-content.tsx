@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { EmployerRegistrationModal } from "@/components/employer-registration-modal"
 import { CandidateRegistrationModal } from "@/components/candidate-registration-modal"
 import { LanguageToggle } from "@/components/language-toggle"
@@ -127,6 +128,19 @@ export function HomePageContent({
         </div>
       </section>
 
+      <footer className="border-t">
+        <div className="mx-auto flex w-full max-w-5xl flex-col items-center gap-3 px-4 py-8 text-sm text-muted-foreground md:flex-row md:justify-between">
+          <p>© {new Date().getFullYear()} Talent Lab. Сайт разработан компанией Talent Lab.</p>
+          <nav className="flex items-center gap-4">
+            <Link href="/privacy-policy" className="hover:text-foreground hover:underline">
+              Политика обработки ПД
+            </Link>
+            <Link href="/pd-consent" className="hover:text-foreground hover:underline">
+              Согласие на обработку ПД
+            </Link>
+          </nav>
+        </div>
+      </footer>
     </main>
   )
 }
