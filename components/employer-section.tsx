@@ -1,8 +1,8 @@
 "use client"
 
 import { useMemo, useState, useTransition } from "react"
-import { CheckCircle2, XCircle, Ban, Trash2, Pencil, Plus, Send, ArrowUp, ArrowDown, ArrowUpDown, Mail, MessageCircle, Link2, type LucideIcon } from "lucide-react"
-import { confirmEmployer, rejectEmployer, deleteEmployer } from "@/app/actions"
+import { CheckCircle2, XCircle, Ban, Trash2, Pencil, Plus, Send, CheckCheck, ArrowUp, ArrowDown, ArrowUpDown, Mail, MessageCircle, Link2, type LucideIcon } from "lucide-react"
+import { confirmEmployer, rejectEmployer, deleteEmployer, getTelegramConnectUrlForEmployer } from "@/app/actions"
 import { EmployerEditModal } from "@/components/employer-edit-modal"
 import { EmployerCreateModal } from "@/components/employer-create-modal"
 import { PaginationControls, type PageSize } from "@/components/pagination-controls"
@@ -62,12 +62,30 @@ const BOT_METHODS = new Set<ContactMethod>(["telegram"])
  * looking unavailable, and a chosen-but-undeliverable one (whatsapp today, telegram chosen but
  * not connected, linkedin) still reads as bold+gray — "this is what they asked for, but we can't
  * actually send to it yet". */
-function ContactMethodIcons({ primaryContact, telegramConnected }: { primaryContact: string; telegramConnected: boolean }) {
+function ContactMethodIcons({
+  primaryContact,
+  telegramConnected,
+  employerToken,
+}: {
+  primaryContact: string
+  telegramConnected: boolean
+  employerToken: string
+}) {
+  const [copied, setCopied] = useState(false)
+
   const deliverable = new Set<ContactMethod>(["email"])
   if (telegramConnected) deliverable.add("telegram")
 
   const chosen = isContactMethod(primaryContact) ? primaryContact : null
   const visible = CONTACT_METHOD_ORDER.filter((m) => deliverable.has(m) || m === chosen)
+
+  const copyTelegramLink = async () => {
+    const url = await getTelegramConnectUrlForEmployer(employerToken)
+    if (!url) return
+    await navigator.clipboard.writeText(url)
+    setCopied(true)
+    setTimeout(() => setCopied(false), 1500)
+  }
 
   return (
     <div className="flex items-center gap-1.5">
@@ -78,6 +96,30 @@ function ContactMethodIcons({ primaryContact, telegramConnected }: { primaryCont
         const titleParts = [CONTACT_METHOD_LABEL[m]]
         if (BOT_METHODS.has(m)) titleParts.push(isDeliverable ? "бот подключён" : "бот не подключён")
         if (isChosen) titleParts.push("предпочитаемый метод")
+
+        if (m === "telegram") {
+          const title = [...titleParts, "нажмите, чтобы скопировать персональную ссылку на бота"].join(" — ")
+          return (
+            <button
+              key={m}
+              type="button"
+              title={title}
+              onClick={copyTelegramLink}
+              className="inline-flex rounded hover:bg-muted"
+            >
+              {copied ? (
+                <CheckCheck aria-label="Ссылка скопирована" className="size-3.5 text-emerald-500" />
+              ) : (
+                <Icon
+                  aria-label={title}
+                  strokeWidth={isChosen ? 3.25 : 1.75}
+                  className={`size-3.5 ${isDeliverable ? "text-primary" : "text-muted-foreground"}`}
+                />
+              )}
+            </button>
+          )
+        }
+
         const title = titleParts.join(" — ")
         return (
           <span key={m} title={title} className="inline-flex">
@@ -404,7 +446,11 @@ function EmployerRow({
             {employer.phone && <p className="truncate">{employer.phone}</p>}
           </div>
           <div className="mt-1.5">
-            <ContactMethodIcons primaryContact={employer.primaryContact} telegramConnected={telegramConnected} />
+            <ContactMethodIcons
+              primaryContact={employer.primaryContact}
+              telegramConnected={telegramConnected}
+              employerToken={employer.token}
+            />
           </div>
         </td>
 
