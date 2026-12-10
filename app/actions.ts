@@ -1436,6 +1436,15 @@ export async function deleteEmployer(token: string): Promise<void> {
   revalidatePath("/editor/employers")
 }
 
+/** Personal "connect Telegram" link for an employer, for the copy-link button in /editor/employers
+ * (ContactMethodIcons, components/employer-section.tsx) — same URL shown to the employer themselves
+ * after registration and on /list/[listId], just fetched on demand so the bot name/flow id env vars
+ * stay server-side instead of being baked into every editor page load. */
+export async function getTelegramConnectUrlForEmployer(token: string): Promise<string | null> {
+  await requireEditorAuth()
+  return telegramConnectUrl(token)
+}
+
 export async function setContactRequestStatus(id: string, status: ContactRequestStatus): Promise<void> {
   await requireEditorAuth()
   await updateContactRequestStatus(id, status)
