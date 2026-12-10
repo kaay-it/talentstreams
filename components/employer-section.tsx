@@ -66,10 +66,14 @@ function ContactMethodIcons({
   primaryContact,
   telegramConnected,
   employerToken,
+  employerName,
+  onCopied,
 }: {
   primaryContact: string
   telegramConnected: boolean
   employerToken: string
+  employerName: string
+  onCopied: (employerName: string) => void
 }) {
   const [copied, setCopied] = useState(false)
 
@@ -85,6 +89,7 @@ function ContactMethodIcons({
     await navigator.clipboard.writeText(url)
     setCopied(true)
     setTimeout(() => setCopied(false), 1500)
+    onCopied(employerName)
   }
 
   return (
@@ -131,6 +136,18 @@ function ContactMethodIcons({
           </span>
         )
       })}
+    </div>
+  )
+}
+
+/** Brief, auto-dismissing confirmation centered over the whole screen — separate from the
+ * per-icon checkmark in ContactMethodIcons, which is easy to miss in a wide, busy table. */
+function CenterToast({ message }: { message: string }) {
+  return (
+    <div className="pointer-events-none fixed inset-0 z-50 flex items-center justify-center px-4">
+      <div className="pointer-events-auto rounded-xl border bg-card px-5 py-4 text-sm font-medium text-card-foreground shadow-lg">
+        {message}
+      </div>
     </div>
   )
 }
@@ -190,6 +207,11 @@ export function EmployerSection({
   telegramConnectedTokens: string[]
 }) {
   const telegramConnected = useMemo(() => new Set(telegramConnectedTokens), [telegramConnectedTokens])
+  const [telegramLinkToast, setTelegramLinkToast] = useState<string | null>(null)
+  const handleTelegramLinkCopied = (employerName: string) => {
+    setTelegramLinkToast(`Персональная ссылка для работодателя ${employerName} скопирована в буфер обмена`)
+    setTimeout(() => setTelegramLinkToast(null), 3000)
+  }
   const [search, setSearch] = useState("")
   const [status, setStatus] = useState<EmployerStatus | "">("")
   const [country, setCountry] = useState("")
@@ -346,6 +368,7 @@ export function EmployerSection({
                     industries={industries}
                     companySizes={companySizes}
                     telegramConnected={telegramConnected.has(e.token)}
+                    onTelegramLinkCopied={handleTelegramLinkCopied}
                   />
                 ))}
               </tbody>
@@ -362,6 +385,7 @@ export function EmployerSection({
           />
         )}
       </div>
+      {telegramLinkToast && <CenterToast message={telegramLinkToast} />}
     </div>
   )
 }
@@ -372,12 +396,14 @@ function EmployerRow({
   industries,
   companySizes,
   telegramConnected,
+  onTelegramLinkCopied,
 }: {
   employer: Employer
   streams: string[]
   industries: string[]
   companySizes: { label: string; rangeHint: string }[]
   telegramConnected: boolean
+  onTelegramLinkCopied: (employerName: string) => void
 }) {
   const [isPending, startTransition] = useTransition()
   const [localStatus, setLocalStatus] = useState<"confirmed" | "rejected" | "disabled" | "deleted" | null>(null)
@@ -450,6 +476,8 @@ function EmployerRow({
               primaryContact={employer.primaryContact}
               telegramConnected={telegramConnected}
               employerToken={employer.token}
+              employerName={employer.name}
+              onCopied={onTelegramLinkCopied}
             />
           </div>
         </td>
