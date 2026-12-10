@@ -6,6 +6,8 @@ import { verifyAccessToken } from "@/lib/mcp-oauth"
 import { searchCandidates, getCandidateById, getDistinctLevels, type CandidateStatus } from "@/lib/db/candidates"
 import { getResumeVersions } from "@/lib/db/resumes"
 import { getStreams } from "@/lib/db/streams"
+import { getEmployerByToken, searchEmployers } from "@/lib/db/employers"
+import { telegramConnectUrl } from "@/lib/sendpulse"
 import { resolveBlobUrl } from "@/lib/blob"
 import { fetchResumeBlobBytes } from "@/lib/resume-blob"
 import { loadCandidateSummaryGuideTemplate, fillCandidateSummaryGuide, loadGuideTemplate } from "@/lib/mcp/guide"
@@ -268,6 +270,49 @@ function buildMcpServer(): McpServer {
           },
         ],
       }
+    },
+  )
+
+  server.registerTool(
+    "get_employer_telegram_link",
+    {
+      title: "Get employer Telegram link",
+      description:
+        "Personal tg.pulse.is link an employer uses to connect the TalentStreams Telegram bot — the same link they'd see after registering. " +
+        "Pass employerToken if already known, or query to find an employer by name/company/email substring. " +
+        "If query matches more than one employer, returns the list (name, company, token) instead of a link — ask the user which one before retrying with employerToken.",
+      annotations: { readOnlyHint: true },
+      inputSchema: {
+        employerToken: z.string().optional(),
+        query: z.string().optional().describe("Substring match against name, company, email, phone"),
+      },
+    },
+    async ({ employerToken, query }) => {
+      if (!employerToken && !query) return errorResult("Укажите employerToken или query.")
+
+      let token = employerToken
+      let employerName: string | undefined
+
+      if (!token) {
+        const matches = await searchEmployers(query!)
+        if (matches.length === 0) return errorResult(`Работодатель не найден по запросу "${query}".`)
+        if (matches.length > 1) {
+          const list = matches.map((e) => ({ name: e.name, company: e.company, token: e.token }))
+          return textResult(
+            `Найдено несколько работодателей — уточните, кого из них имели в виду (используйте employerToken):\n${JSON.stringify(list, null, 2)}`,
+          )
+        }
+        token = matches[0].token
+        employerName = matches[0].name
+      } else {
+        const employer = await getEmployerByToken(token)
+        if (!employer) return errorResult(`Работодатель с token=${token} не найден.`)
+        employerName = employer.name
+      }
+
+      const url = telegramConnectUrl(token!)
+      if (!url) return errorResult("Telegram-бот не настроен на сервере (SENDPULSE_TG_BOT_NAME/SENDPULSE_TG_START_FLOW_ID).")
+      return textResult(`Ссылка для подключения Telegram-бота работодателю ${employerName}: ${url}`)
     },
   )
 
