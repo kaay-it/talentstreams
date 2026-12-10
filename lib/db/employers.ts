@@ -92,6 +92,17 @@ export async function getEmployersByStream(stream: string): Promise<Employer[]> 
   return all.filter((e) => e.streams.some((s) => s.toLowerCase() === stream.toLowerCase()))
 }
 
+/** Substring match against name/company/email/phone — in-memory over getEmployers(), same
+ * approach as getEmployersByStream() above: employer volume here is small enough (dozens, not
+ * thousands) that this doesn't need searchCandidates()'s SQL-level pagination. Used by the MCP
+ * get_employer_telegram_link tool to resolve a free-text name to a token. */
+export async function searchEmployers(query: string): Promise<Employer[]> {
+  const q = query.trim().toLowerCase()
+  if (!q) return []
+  const all = await getEmployers()
+  return all.filter((e) => `${e.name} ${e.company} ${e.email} ${e.phone}`.toLowerCase().includes(q))
+}
+
 /**
  * Confirmed employers subscribed to a given stream — mirrors getCandidatesForStream()
  * (lib/sheets.ts, TASK-27): filters an already-loaded array instead of querying per stream,
