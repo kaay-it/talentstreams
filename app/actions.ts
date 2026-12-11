@@ -1258,12 +1258,7 @@ export async function registerEmployer(data: EmployerData): Promise<RegisterEmpl
   if (!data.companyUrl.trim()) return { ok: false, error: "Укажите ссылку на сайт или LinkedIn компании" }
   if (!data.email || !data.phone) return { ok: false, error: "Email и телефон обязательны" }
   if (!data.streams.length) return { ok: false, error: "Выберите хотя бы один стрим" }
-  if (data.primaryContact === "telegram" && !data.telegram.trim()) {
-    return { ok: false, error: "Укажите Telegram-имя" }
-  }
-  if (data.primaryContact === "linkedin" && !data.linkedin.trim()) {
-    return { ok: false, error: "Укажите LinkedIn-профиль" }
-  }
+  if (!data.telegram.trim()) return { ok: false, error: "Укажите Telegram-имя" }
 
   const existing = await getEmployers()
   const active = existing.filter((e) => e.status === "На проверке" || e.status === "Подтверждён")
@@ -1338,12 +1333,7 @@ export async function updateEmployer(
   if (!data.email.trim()) return { ok: false, error: "Укажите email" }
   if (!data.phone.trim()) return { ok: false, error: "Укажите телефон" }
   if (!data.streams.length) return { ok: false, error: "Выберите хотя бы один стрим" }
-  if (data.primaryContact === "telegram" && !data.telegram.trim()) {
-    return { ok: false, error: "Укажите Telegram-имя" }
-  }
-  if (data.primaryContact === "linkedin" && !data.linkedin.trim()) {
-    return { ok: false, error: "Укажите LinkedIn-профиль" }
-  }
+  if (!data.telegram.trim()) return { ok: false, error: "Укажите Telegram-имя" }
 
   const existing = await getEmployerByToken(token)
   const companyId = await findOrCreateCompanyByName(data.company)

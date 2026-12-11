@@ -151,8 +151,7 @@ export function EmployerEditModal({
     companyUrl.trim().length > 0 &&
     countriesOfPresence.length > 0 &&
     selectedStreams.length > 0 &&
-    (primaryContact !== "telegram" || telegram.trim()) &&
-    (primaryContact !== "linkedin" || linkedin.trim())
+    telegram.trim().length > 0
 
   const anySelected = additionalCountries.includes(ANY_COUNTRY)
   const additionalHint = anySelected
@@ -241,7 +240,43 @@ export function EmployerEditModal({
                 </Field>
               </div>
 
-              <Field label="Предпочтительный способ связи" required>
+              <div className="grid grid-cols-2 gap-4">
+                <Field label="Telegram" required>
+                  <div className="relative">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 select-none text-sm text-muted-foreground">
+                      @
+                    </span>
+                    <input
+                      type="text"
+                      required
+                      value={telegram}
+                      onChange={(e) => setTelegram(e.target.value.replace(/^@+/, ""))}
+                      placeholder="username"
+                      className={`${inputCls} pl-7`}
+                    />
+                  </div>
+                </Field>
+                <Field label="LinkedIn">
+                  <div className="relative">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 select-none text-sm text-muted-foreground">
+                      in/
+                    </span>
+                    <input
+                      type="text"
+                      value={linkedin}
+                      onChange={(e) => setLinkedin(e.target.value.replace(/^(https?:\/\/)?(www\.)?linkedin\.com\/in\/?/, ""))}
+                      placeholder="username"
+                      className={`${inputCls} pl-9`}
+                    />
+                  </div>
+                </Field>
+              </div>
+
+              <Field
+                label="Предпочтительный способ связи"
+                required
+                hint="Заполните все удобные контакты выше — здесь просто укажите, каким предпочитаете пользоваться"
+              >
                 <div className="flex gap-2">
                   {CONTACT_OPTIONS.map((opt) => (
                     <button
@@ -259,42 +294,6 @@ export function EmployerEditModal({
                   ))}
                 </div>
               </Field>
-
-              {primaryContact === "telegram" && (
-                <Field label="Telegram" required>
-                  <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 select-none text-sm text-muted-foreground">
-                      @
-                    </span>
-                    <input
-                      type="text"
-                      required
-                      value={telegram}
-                      onChange={(e) => setTelegram(e.target.value.replace(/^@+/, ""))}
-                      placeholder="username"
-                      className={`${inputCls} pl-7`}
-                    />
-                  </div>
-                </Field>
-              )}
-
-              {primaryContact === "linkedin" && (
-                <Field label="LinkedIn" required>
-                  <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 select-none text-sm text-muted-foreground">
-                      in/
-                    </span>
-                    <input
-                      type="text"
-                      required
-                      value={linkedin}
-                      onChange={(e) => setLinkedin(e.target.value.replace(/^(https?:\/\/)?(www\.)?linkedin\.com\/in\/?/, ""))}
-                      placeholder="username"
-                      className={`${inputCls} pl-9`}
-                    />
-                  </div>
-                </Field>
-              )}
 
               <div className="space-y-4 rounded-xl border bg-muted/20 p-4">
                 <h3 className="text-sm font-semibold text-card-foreground">О компании</h3>
