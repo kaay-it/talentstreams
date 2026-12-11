@@ -193,8 +193,7 @@ export function EmployerRegistrationModal({
     companyUrl.trim().length > 0 &&
     countriesOfPresence.length > 0 &&
     selectedStreams.length > 0 &&
-    (primaryContact !== "telegram" || telegram.trim()) &&
-    (primaryContact !== "linkedin" || linkedin.trim()) &&
+    telegram.trim().length > 0 &&
     consent
 
   const anySelected = additionalCountries.includes(ANY_COUNTRY)
@@ -316,8 +315,41 @@ export function EmployerRegistrationModal({
                     </Field>
                   </div>
 
+                  {/* Telegram + LinkedIn */}
+                  <div className="grid grid-cols-2 gap-4">
+                    <Field label={t.fields.telegram.label} required>
+                      <div className="relative">
+                        <span className="absolute left-3 top-1/2 -translate-y-1/2 select-none text-sm text-muted-foreground">
+                          @
+                        </span>
+                        <input
+                          type="text"
+                          required
+                          value={telegram}
+                          onChange={(e) => setTelegram(e.target.value.replace(/^@+/, ""))}
+                          placeholder={t.fields.telegram.placeholder}
+                          className={`${inputCls} pl-7`}
+                        />
+                      </div>
+                    </Field>
+                    <Field label={t.fields.linkedin.label}>
+                      <div className="relative">
+                        <span className="absolute left-3 top-1/2 -translate-y-1/2 select-none text-sm text-muted-foreground">
+                          in/
+                        </span>
+                        <input
+                          type="text"
+                          value={linkedin}
+                          onChange={(e) => setLinkedin(e.target.value.replace(/^(https?:\/\/)?(www\.)?linkedin\.com\/in\/?/, ""))}
+                          placeholder={t.fields.linkedin.placeholder}
+                          className={`${inputCls} pl-9`}
+                        />
+                      </div>
+                    </Field>
+                  </div>
+
                   {/* Способ связи */}
-                  <Field label={t.fields.contactMethod.label} required>
+                  <Field label={t.fields.contactMethod.label} required hint={t.fields.contactMethod.hint}>
                     <div className="flex gap-2">
                       {CONTACT_OPTIONS.map((opt) => (
                         <button
@@ -335,42 +367,6 @@ export function EmployerRegistrationModal({
                       ))}
                     </div>
                   </Field>
-
-                  {primaryContact === "telegram" && (
-                    <Field label={t.fields.telegram.label} required>
-                      <div className="relative">
-                        <span className="absolute left-3 top-1/2 -translate-y-1/2 select-none text-sm text-muted-foreground">
-                          @
-                        </span>
-                        <input
-                          type="text"
-                          required
-                          value={telegram}
-                          onChange={(e) => setTelegram(e.target.value.replace(/^@+/, ""))}
-                          placeholder={t.fields.telegram.placeholder}
-                          className={`${inputCls} pl-7`}
-                        />
-                      </div>
-                    </Field>
-                  )}
-
-                  {primaryContact === "linkedin" && (
-                    <Field label={t.fields.linkedin.label} required>
-                      <div className="relative">
-                        <span className="absolute left-3 top-1/2 -translate-y-1/2 select-none text-sm text-muted-foreground">
-                          in/
-                        </span>
-                        <input
-                          type="text"
-                          required
-                          value={linkedin}
-                          onChange={(e) => setLinkedin(e.target.value.replace(/^(https?:\/\/)?(www\.)?linkedin\.com\/in\/?/, ""))}
-                          placeholder={t.fields.linkedin.placeholder}
-                          className={`${inputCls} pl-9`}
-                        />
-                      </div>
-                    </Field>
-                  )}
 
                   {/* О компании */}
                   <div className="space-y-4 rounded-xl border bg-muted/20 p-4">

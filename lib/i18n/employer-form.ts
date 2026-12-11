@@ -10,7 +10,7 @@ type EmployerFormDict = {
     company: { label: string; placeholder: string }
     email: { label: string; placeholder: string }
     phone: { label: string; placeholder: string }
-    contactMethod: { label: string }
+    contactMethod: { label: string; hint: string }
     telegram: { label: string; placeholder: string }
     linkedin: { label: string; placeholder: string }
     streams: {
@@ -39,8 +39,8 @@ type EmployerFormDict = {
 }
 
 const ru: EmployerFormDict = {
-  triggerButton: "Подписаться на рассылку",
-  modalTitle: "Подписаться на рассылку",
+  triggerButton: "Я работодатель",
+  modalTitle: "Регистрация работодателя",
   close: "Закрыть",
   success: {
     title: "Заявка отправлена",
@@ -54,7 +54,10 @@ const ru: EmployerFormDict = {
     company: { label: "Компания", placeholder: "ООО Пример" },
     email: { label: "Email", placeholder: "you@company.com" },
     phone: { label: "Телефон", placeholder: "+_ ___ ___ ____" },
-    contactMethod: { label: "Предпочтительный способ связи" },
+    contactMethod: {
+      label: "Предпочтительный способ связи",
+      hint: "Заполните все удобные контакты ниже — здесь просто укажите, каким предпочитаете пользоваться",
+    },
     telegram: { label: "Telegram", placeholder: "username" },
     linkedin: { label: "LinkedIn", placeholder: "username" },
     streams: {
@@ -89,8 +92,8 @@ const ru: EmployerFormDict = {
 }
 
 const en: EmployerFormDict = {
-  triggerButton: "Subscribe to updates",
-  modalTitle: "Subscribe to updates",
+  triggerButton: "I'm an employer",
+  modalTitle: "Employer registration",
   close: "Close",
   success: {
     title: "Application submitted",
@@ -104,7 +107,10 @@ const en: EmployerFormDict = {
     company: { label: "Company", placeholder: "Acme Inc." },
     email: { label: "Email", placeholder: "you@company.com" },
     phone: { label: "Phone", placeholder: "+_ ___ ___ ____" },
-    contactMethod: { label: "Preferred contact method" },
+    contactMethod: {
+      label: "Preferred contact method",
+      hint: "Fill in whichever contacts below are convenient — this is just your preference",
+    },
     telegram: { label: "Telegram", placeholder: "username" },
     linkedin: { label: "LinkedIn", placeholder: "username" },
     streams: {
