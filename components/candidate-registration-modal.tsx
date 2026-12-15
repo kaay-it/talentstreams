@@ -14,14 +14,16 @@ const inputCls =
 function Field({
   label,
   required,
+  full,
   children,
 }: {
   label: string
   required?: boolean
+  full?: boolean
   children: React.ReactNode
 }) {
   return (
-    <div className="space-y-1.5">
+    <div className={`space-y-1.5 ${full ? "col-span-2" : ""}`}>
       <label className="block text-sm font-medium text-card-foreground">
         {label}
         {required && <span className="ml-1 text-primary">*</span>}
@@ -146,7 +148,7 @@ export function CandidateRegistrationModal() {
               role="dialog"
               aria-modal="true"
               aria-labelledby="candidate-modal-title"
-              className="relative w-full max-w-md rounded-2xl border bg-card shadow-xl"
+              className="relative w-full max-w-2xl rounded-2xl border bg-card shadow-xl"
             >
               <div className="flex items-center justify-between border-b px-6 py-4">
                 <h2 id="candidate-modal-title" className="text-base font-semibold text-card-foreground">
@@ -177,149 +179,151 @@ export function CandidateRegistrationModal() {
                 </div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-5 px-6 py-5">
-                  <Field label={t.fields.name.label} required>
-                    <input
-                      ref={nameRef}
-                      type="text"
-                      required
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      placeholder={t.fields.name.placeholder}
-                      className={inputCls}
-                    />
-                  </Field>
-
-                  <Field label={t.fields.email.label} required>
-                    <input
-                      type="email"
-                      required
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="you@example.com"
-                      className={inputCls}
-                    />
-                  </Field>
-
-                  <Field label={t.fields.phone.label} required>
-                    <input
-                      type="tel"
-                      required
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      placeholder="+_ ___ ___ ____"
-                      className={inputCls}
-                    />
-                  </Field>
-
-                  <Field label={t.fields.telegram.label}>
-                    <div className="relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 select-none text-sm text-muted-foreground">
-                        @
-                      </span>
+                  <div className="grid grid-cols-2 gap-x-4 gap-y-5">
+                    <Field label={t.fields.name.label} required>
                       <input
+                        ref={nameRef}
                         type="text"
-                        value={telegram}
-                        onChange={(e) => setTelegram(e.target.value.replace(/^@+/, ""))}
-                        placeholder={t.fields.telegram.placeholder}
-                        className={`${inputCls} pl-7`}
+                        required
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        placeholder={t.fields.name.placeholder}
+                        className={inputCls}
                       />
-                    </div>
-                  </Field>
+                    </Field>
 
-                  <Field label={t.fields.linkedin.label}>
-                    <div className="relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 select-none text-sm text-muted-foreground">
-                        in/
-                      </span>
+                    <Field label={t.fields.email.label} required>
                       <input
-                        type="text"
-                        value={linkedin}
-                        onChange={(e) => setLinkedin(e.target.value.replace(/^(https?:\/\/)?(www\.)?linkedin\.com\/in\/?/, ""))}
-                        placeholder={t.fields.linkedin.placeholder}
-                        className={`${inputCls} pl-9`}
+                        type="email"
+                        required
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="you@example.com"
+                        className={inputCls}
                       />
-                    </div>
-                  </Field>
+                    </Field>
 
-                  <Field label={t.fields.resume.label}>
-                    <div className="space-y-2">
-                      <div className="flex rounded-lg border p-0.5 text-sm">
-                        <button
-                          type="button"
-                          onClick={() => { setResumeMode("file"); setResumeUrl("") }}
-                          className={`flex-1 rounded-md py-1.5 text-center transition-colors ${resumeMode === "file" ? "bg-muted font-medium text-foreground" : "text-muted-foreground hover:text-foreground"}`}
-                        >
-                          {t.fields.resume.uploadTab}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => { setResumeMode("url"); setResumeFile(null); if (fileInputRef.current) fileInputRef.current.value = "" }}
-                          className={`flex-1 rounded-md py-1.5 text-center transition-colors ${resumeMode === "url" ? "bg-muted font-medium text-foreground" : "text-muted-foreground hover:text-foreground"}`}
-                        >
-                          {t.fields.resume.linkTab}
-                        </button>
-                      </div>
+                    <Field label={t.fields.phone.label} required>
+                      <input
+                        type="tel"
+                        required
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
+                        placeholder="+_ ___ ___ ____"
+                        className={inputCls}
+                      />
+                    </Field>
 
-                      {resumeMode === "file" ? (
-                        <>
-                          <label className={`flex cursor-pointer items-center gap-2.5 rounded-lg border bg-background px-3 py-2 text-sm transition-colors hover:bg-muted ${status === "submitting" ? "pointer-events-none opacity-60" : ""}`}>
-                            {status === "submitting" && resumeFile ? (
-                              <Loader2 className="size-4 shrink-0 animate-spin text-muted-foreground" />
-                            ) : (
-                              <Paperclip className="size-4 shrink-0 text-muted-foreground" />
-                            )}
-                            <span className={`min-w-0 truncate ${resumeFile ? "text-foreground" : "text-muted-foreground"}`}>
-                              {resumeFile ? resumeFile.name : t.fields.resume.filePlaceholder}
-                            </span>
-                            {resumeFile && status !== "submitting" && (
-                              <Check className="ml-auto size-4 shrink-0 text-emerald-500" />
-                            )}
-                            <input
-                              ref={fileInputRef}
-                              type="file"
-                              accept=".pdf,.doc,.docx,.rtf,.odt"
-                              onChange={handleFileChange}
-                              className="sr-only"
-                            />
-                          </label>
-                        </>
-                      ) : (
+                    <Field label={t.fields.telegram.label}>
+                      <div className="relative">
+                        <span className="absolute left-3 top-1/2 -translate-y-1/2 select-none text-sm text-muted-foreground">
+                          @
+                        </span>
                         <input
-                          type="url"
-                          value={resumeUrl}
-                          onChange={(e) => setResumeUrl(e.target.value)}
-                          placeholder={t.fields.resume.urlPlaceholder}
-                          className={inputCls}
+                          type="text"
+                          value={telegram}
+                          onChange={(e) => setTelegram(e.target.value.replace(/^@+/, ""))}
+                          placeholder={t.fields.telegram.placeholder}
+                          className={`${inputCls} pl-7`}
                         />
-                      )}
-                    </div>
-                  </Field>
+                      </div>
+                    </Field>
 
-                  <Field label={t.fields.salaryFrom.label}>
-                    <div className="relative">
-                      <span className="absolute left-3 top-1/2 -translate-y-1/2 select-none text-sm text-muted-foreground">
-                        $
-                      </span>
-                      <input
-                        type="number"
-                        min="0"
-                        value={salaryFrom}
-                        onChange={(e) => setSalaryFrom(e.target.value)}
-                        placeholder={t.fields.salaryFrom.placeholder}
-                        className={`${inputCls} pl-7`}
+                    <Field label={t.fields.linkedin.label}>
+                      <div className="relative">
+                        <span className="absolute left-3 top-1/2 -translate-y-1/2 select-none text-sm text-muted-foreground">
+                          in/
+                        </span>
+                        <input
+                          type="text"
+                          value={linkedin}
+                          onChange={(e) => setLinkedin(e.target.value.replace(/^(https?:\/\/)?(www\.)?linkedin\.com\/in\/?/, ""))}
+                          placeholder={t.fields.linkedin.placeholder}
+                          className={`${inputCls} pl-9`}
+                        />
+                      </div>
+                    </Field>
+
+                    <Field label={t.fields.salaryFrom.label}>
+                      <div className="relative">
+                        <span className="absolute left-3 top-1/2 -translate-y-1/2 select-none text-sm text-muted-foreground">
+                          $
+                        </span>
+                        <input
+                          type="number"
+                          min="0"
+                          value={salaryFrom}
+                          onChange={(e) => setSalaryFrom(e.target.value)}
+                          placeholder={t.fields.salaryFrom.placeholder}
+                          className={`${inputCls} pl-7`}
+                        />
+                      </div>
+                    </Field>
+
+                    <Field label={t.fields.resume.label} full>
+                      <div className="space-y-2">
+                        <div className="flex rounded-lg border p-0.5 text-sm">
+                          <button
+                            type="button"
+                            onClick={() => { setResumeMode("file"); setResumeUrl("") }}
+                            className={`flex-1 rounded-md py-1.5 text-center transition-colors ${resumeMode === "file" ? "bg-muted font-medium text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+                          >
+                            {t.fields.resume.uploadTab}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => { setResumeMode("url"); setResumeFile(null); if (fileInputRef.current) fileInputRef.current.value = "" }}
+                            className={`flex-1 rounded-md py-1.5 text-center transition-colors ${resumeMode === "url" ? "bg-muted font-medium text-foreground" : "text-muted-foreground hover:text-foreground"}`}
+                          >
+                            {t.fields.resume.linkTab}
+                          </button>
+                        </div>
+
+                        {resumeMode === "file" ? (
+                          <>
+                            <label className={`flex cursor-pointer items-center gap-2.5 rounded-lg border bg-background px-3 py-2 text-sm transition-colors hover:bg-muted ${status === "submitting" ? "pointer-events-none opacity-60" : ""}`}>
+                              {status === "submitting" && resumeFile ? (
+                                <Loader2 className="size-4 shrink-0 animate-spin text-muted-foreground" />
+                              ) : (
+                                <Paperclip className="size-4 shrink-0 text-muted-foreground" />
+                              )}
+                              <span className={`min-w-0 truncate ${resumeFile ? "text-foreground" : "text-muted-foreground"}`}>
+                                {resumeFile ? resumeFile.name : t.fields.resume.filePlaceholder}
+                              </span>
+                              {resumeFile && status !== "submitting" && (
+                                <Check className="ml-auto size-4 shrink-0 text-emerald-500" />
+                              )}
+                              <input
+                                ref={fileInputRef}
+                                type="file"
+                                accept=".pdf,.doc,.docx,.rtf,.odt"
+                                onChange={handleFileChange}
+                                className="sr-only"
+                              />
+                            </label>
+                          </>
+                        ) : (
+                          <input
+                            type="url"
+                            value={resumeUrl}
+                            onChange={(e) => setResumeUrl(e.target.value)}
+                            placeholder={t.fields.resume.urlPlaceholder}
+                            className={inputCls}
+                          />
+                        )}
+                      </div>
+                    </Field>
+
+                    <Field label={t.fields.coverLetter.label} full>
+                      <textarea
+                        value={coverLetter}
+                        onChange={(e) => setCoverLetter(e.target.value)}
+                        placeholder={t.fields.coverLetter.placeholder}
+                        rows={4}
+                        className={`${inputCls} resize-none`}
                       />
-                    </div>
-                  </Field>
-
-                  <Field label={t.fields.coverLetter.label}>
-                    <textarea
-                      value={coverLetter}
-                      onChange={(e) => setCoverLetter(e.target.value)}
-                      placeholder={t.fields.coverLetter.placeholder}
-                      rows={5}
-                      className={`${inputCls} resize-none`}
-                    />
-                  </Field>
+                    </Field>
+                  </div>
 
                   <label className="flex cursor-pointer select-none items-start gap-2.5">
                     <input
