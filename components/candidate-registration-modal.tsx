@@ -44,6 +44,7 @@ export function CandidateRegistrationModal() {
   const [phone, setPhone] = useState("")
   const [telegram, setTelegram] = useState("")
   const [linkedin, setLinkedin] = useState("")
+  const [salaryFrom, setSalaryFrom] = useState("")
   const [resumeMode, setResumeMode] = useState<"file" | "url">("file")
   const [resumeFile, setResumeFile] = useState<File | null>(null)
   const [resumeUrl, setResumeUrl] = useState("")
@@ -76,6 +77,7 @@ export function CandidateRegistrationModal() {
     setPhone("")
     setTelegram("")
     setLinkedin("")
+    setSalaryFrom("")
     setResumeMode("file")
     setResumeFile(null)
     setResumeUrl("")
@@ -110,6 +112,7 @@ export function CandidateRegistrationModal() {
         phone,
         telegram,
         linkedin,
+        salaryFrom: salaryFrom.trim() ? Number(salaryFrom.trim()) : null,
         resumeUrl: uploadedUrl,
         resumeFilename: uploadedFilename,
         coverLetter,
@@ -288,6 +291,22 @@ export function CandidateRegistrationModal() {
                           className={inputCls}
                         />
                       )}
+                    </div>
+                  </Field>
+
+                  <Field label={t.fields.salaryFrom.label}>
+                    <div className="relative">
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 select-none text-sm text-muted-foreground">
+                        $
+                      </span>
+                      <input
+                        type="number"
+                        min="0"
+                        value={salaryFrom}
+                        onChange={(e) => setSalaryFrom(e.target.value)}
+                        placeholder={t.fields.salaryFrom.placeholder}
+                        className={`${inputCls} pl-7`}
+                      />
                     </div>
                   </Field>
 

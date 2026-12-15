@@ -196,8 +196,10 @@ export const candidates = pgTable("candidates", {
   // (или эмбеддинга нет вовсе).
   embedding:             vector("embedding", { dimensions: 768 }),
   embeddingSourceText:   text("embeddingSourceText"),
-  // Зарплатные ожидания — optional, nullable, no UI yet (groundwork only). No currency column:
-  // not needed until a form actually collects these.
+  // Зарплатные ожидания — optional, nullable integer. salaryFrom is the one field the registration
+  // forms actually collect (single "desired salary" number, always shown with a fixed "$" prefix
+  // in the UI — no currency column, not needed while every amount is implicitly USD). salaryTo
+  // stays unwired groundwork for a future range input.
   salaryFrom:            integer("salaryFrom"),
   salaryTo:              integer("salaryTo"),
   // No resumeUrl column — candidateResumes is the sole source of truth for a candidate's resume;

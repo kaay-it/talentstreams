@@ -860,6 +860,7 @@ export type CandidateData = {
   phone: string
   telegram: string
   linkedin: string
+  salaryFrom: number | null
   resumeUrl: string
   resumeFilename?: string
   coverLetter: string
@@ -870,6 +871,9 @@ export type CandidateData = {
 export async function registerCandidate(data: CandidateData): Promise<RegisterCandidateResult> {
   if (!data.name.trim()) return { ok: false, error: "Укажите имя" }
   if (!data.email.trim()) return { ok: false, error: "Укажите email" }
+  if (data.salaryFrom !== null && (!Number.isFinite(data.salaryFrom) || data.salaryFrom < 0)) {
+    return { ok: false, error: "Укажите корректную ожидаемую зарплату" }
+  }
 
   const id = crypto.randomUUID()
   try {
@@ -882,6 +886,7 @@ export async function registerCandidate(data: CandidateData): Promise<RegisterCa
       status: "На проверке",
       telegram: data.telegram,
       linkedin: data.linkedin,
+      salaryFrom: data.salaryFrom,
     })
   } catch (err) {
     const constraint = uniqueViolationConstraint(err)
@@ -911,6 +916,7 @@ export type NewCandidateData = {
   phone: string
   telegram: string
   linkedin: string
+  salaryFrom: number | null
   level: string
   activeSince: string
   stream: string[]
@@ -925,6 +931,9 @@ export type NewCandidateData = {
 export async function createCandidate(data: NewCandidateData): Promise<RegisterCandidateResult> {
   await requireEditorAuth()
   if (!data.name.trim()) return { ok: false, error: "Укажите имя" }
+  if (data.salaryFrom !== null && (!Number.isFinite(data.salaryFrom) || data.salaryFrom < 0)) {
+    return { ok: false, error: "Укажите корректную ожидаемую зарплату" }
+  }
 
   const id = crypto.randomUUID()
   try {
@@ -944,6 +953,7 @@ export async function createCandidate(data: NewCandidateData): Promise<RegisterC
       summary: data.summary,
       telegram: data.telegram,
       linkedin: data.linkedin,
+      salaryFrom: data.salaryFrom,
     })
   } catch (err) {
     const constraint = uniqueViolationConstraint(err)

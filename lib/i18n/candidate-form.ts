@@ -11,6 +11,7 @@ type CandidateFormDict = {
     phone: { label: string }
     telegram: { label: string; placeholder: string }
     linkedin: { label: string; placeholder: string }
+    salaryFrom: { label: string; placeholder: string }
     resume: {
       label: string
       uploadTab: string
@@ -41,6 +42,7 @@ const ru: CandidateFormDict = {
     phone: { label: "Телефон" },
     telegram: { label: "Telegram", placeholder: "username" },
     linkedin: { label: "LinkedIn", placeholder: "username" },
+    salaryFrom: { label: "Ожидаемая зарплата", placeholder: "2000" },
     resume: {
       label: "Резюме",
       uploadTab: "Загрузить файл",
@@ -78,6 +80,7 @@ const en: CandidateFormDict = {
     phone: { label: "Phone" },
     telegram: { label: "Telegram", placeholder: "username" },
     linkedin: { label: "LinkedIn", placeholder: "username" },
+    salaryFrom: { label: "Desired salary", placeholder: "2000" },
     resume: {
       label: "Resume",
       uploadTab: "Upload file",

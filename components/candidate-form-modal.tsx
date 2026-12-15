@@ -298,6 +298,7 @@ export function CandidateFormModal({
   const [phone, setPhone] = useState(candidate?.phone ?? "")
   const [telegram, setTelegram] = useState(candidate?.telegram ?? "")
   const [linkedin, setLinkedin] = useState(candidate?.linkedin ?? "")
+  const [salaryFrom, setSalaryFrom] = useState(candidate?.salaryFrom != null ? String(candidate.salaryFrom) : "")
 
   // "none" = keep the current resume as-is (edit) / no resume yet (create); "file"/"link" = adding one.
   const [resumeAction, setResumeAction] = useState<"none" | "file" | "link">("none")
@@ -404,6 +405,7 @@ export function CandidateFormModal({
             phone,
             telegram,
             linkedin,
+            salaryFrom: salaryFrom.trim() ? Number(salaryFrom.trim()) : null,
             resumeUrl: finalUrl,
             resumeVersionChanged: Boolean(finalUrl && finalUrl !== currentResumeUrl),
             resumeFilename: uploadedFilename,
@@ -425,6 +427,7 @@ export function CandidateFormModal({
             phone,
             telegram,
             linkedin,
+            salaryFrom: salaryFrom.trim() ? Number(salaryFrom.trim()) : null,
             level,
             activeSince: toRuDate(activeSince),
             stream: selectedStreams,
@@ -562,6 +565,22 @@ export function CandidateFormModal({
                       onChange={(e) => setLinkedin(e.target.value.replace(/^(https?:\/\/)?(www\.)?linkedin\.com\/in\/?/, ""))}
                       placeholder="username"
                       className={`${inputCls} pl-9`}
+                    />
+                  </div>
+                </Field>
+
+                <Field label="Ожидаемая зарплата">
+                  <div className="relative">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 select-none text-sm text-muted-foreground">
+                      $
+                    </span>
+                    <input
+                      type="number"
+                      min="0"
+                      value={salaryFrom}
+                      onChange={(e) => setSalaryFrom(e.target.value)}
+                      placeholder="2000"
+                      className={`${inputCls} pl-7`}
                     />
                   </div>
                 </Field>

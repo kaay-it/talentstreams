@@ -28,6 +28,8 @@ export type Candidate = {
   excludedStreams: string[]
   telegram: string
   linkedin: string
+  /** Desired salary, always USD (no currency column — see schema.ts). null = not provided. */
+  salaryFrom: number | null
   status: CandidateStatus
   /** ru-RU text, e.g. "21.07.2026" — "" means not set (candidate always passes the availability
    * filter). Stored in Postgres as a native nullable date; converted at this module's boundary
@@ -62,6 +64,7 @@ function toCandidate(row: typeof candidates.$inferSelect): Candidate {
     excludedStreams: row.excludedStreams,
     telegram: row.telegram,
     linkedin: row.linkedin,
+    salaryFrom: row.salaryFrom,
     status: row.status as CandidateStatus,
     activeSince: row.activeSince ? isoToRu(row.activeSince) : "",
     timestamp: row.registrationTimestamp.toISOString(),
@@ -258,6 +261,7 @@ export async function createCandidateRecord(data: {
   excludedStreams?: string[]
   telegram?: string
   linkedin?: string
+  salaryFrom?: number | null
 }): Promise<void> {
   await db.insert(candidates).values({
     id: data.id,
@@ -277,6 +281,7 @@ export async function createCandidateRecord(data: {
     excludedStreams: data.excludedStreams ?? [],
     telegram: data.telegram ?? "",
     linkedin: data.linkedin ?? "",
+    salaryFrom: data.salaryFrom ?? null,
   })
 }
 
@@ -300,6 +305,7 @@ export async function updateCandidateFields(
     excludedStreams: string[]
     telegram: string
     linkedin: string
+    salaryFrom: number | null
   }>,
 ): Promise<void> {
   const { activeSince, email, phone, ...rest } = data
