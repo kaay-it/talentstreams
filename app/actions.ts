@@ -917,6 +917,7 @@ export type NewCandidateData = {
   telegram: string
   linkedin: string
   salaryFrom: number | null
+  salaryTo: number | null
   level: string
   activeSince: string
   stream: string[]
@@ -933,6 +934,9 @@ export async function createCandidate(data: NewCandidateData): Promise<RegisterC
   if (!data.name.trim()) return { ok: false, error: "Укажите имя" }
   if (data.salaryFrom !== null && (!Number.isFinite(data.salaryFrom) || data.salaryFrom < 0)) {
     return { ok: false, error: "Укажите корректную ожидаемую зарплату" }
+  }
+  if (data.salaryTo !== null && (!Number.isFinite(data.salaryTo) || data.salaryTo < 0)) {
+    return { ok: false, error: "Укажите корректную комфортную зарплату" }
   }
 
   const id = crypto.randomUUID()
@@ -954,6 +958,7 @@ export async function createCandidate(data: NewCandidateData): Promise<RegisterC
       telegram: data.telegram,
       linkedin: data.linkedin,
       salaryFrom: data.salaryFrom,
+      salaryTo: data.salaryTo,
     })
   } catch (err) {
     const constraint = uniqueViolationConstraint(err)

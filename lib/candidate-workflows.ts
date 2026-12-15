@@ -39,6 +39,7 @@ export type UpdateCandidateData = {
   telegram: string
   linkedin: string
   salaryFrom: number | null
+  salaryTo: number | null
 }
 
 function uniqueViolationConstraint(err: unknown): string | undefined {
@@ -110,6 +111,9 @@ export async function updateCandidateWorkflow(id: string, data: UpdateCandidateD
   if (data.salaryFrom !== null && (!Number.isFinite(data.salaryFrom) || data.salaryFrom < 0)) {
     return { ok: false, error: "Укажите корректную ожидаемую зарплату" }
   }
+  if (data.salaryTo !== null && (!Number.isFinite(data.salaryTo) || data.salaryTo < 0)) {
+    return { ok: false, error: "Укажите корректную комфортную зарплату" }
+  }
   try {
     await updateCandidateFields(id, {
       name: data.name,
@@ -128,6 +132,7 @@ export async function updateCandidateWorkflow(id: string, data: UpdateCandidateD
       telegram: data.telegram,
       linkedin: data.linkedin,
       salaryFrom: data.salaryFrom,
+      salaryTo: data.salaryTo,
     })
   } catch (err) {
     const constraint = uniqueViolationConstraint(err)
