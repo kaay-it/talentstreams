@@ -179,6 +179,11 @@ export const candidates = pgTable("candidates", {
   excludedCompanies:     text("excludedCompanies").array().notNull().default([]),
   excludedStreams:       text("excludedStreams").array().notNull().default([]),
   status:                text("status").notNull().default("На проверке"),
+  // Both optional, free text (like employers.telegram/linkedin) — unlike the employer form,
+  // neither is required here: a candidate's preferred channel for talking to us doesn't gate
+  // anything downstream the way an employer's does.
+  telegram:              text("telegram").notNull().default(""),
+  linkedin:              text("linkedin").notNull().default(""),
   // ISO "YYYY-MM-DD", no time component; null = not set (candidate always passes the availability filter).
   activeSince:           date("activeSince", { mode: "string" }),
   registrationTimestamp: timestamp("registrationTimestamp").defaultNow().notNull(),

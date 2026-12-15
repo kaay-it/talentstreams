@@ -239,6 +239,13 @@
       "when": 1795454584485,
       "tag": "0033_employer-company-section",
       "breakpoints": true
+    },
+    {
+      "idx": 34,
+      "version": "7",
+      "when": 1797356368674,
+      "tag": "0034_crazy_spencer_smythe",
+      "breakpoints": true
     }
   ]
 }

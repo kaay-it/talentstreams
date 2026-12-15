@@ -858,6 +858,8 @@ export type CandidateData = {
   name: string
   email: string
   phone: string
+  telegram: string
+  linkedin: string
   resumeUrl: string
   resumeFilename?: string
   coverLetter: string
@@ -878,6 +880,8 @@ export async function registerCandidate(data: CandidateData): Promise<RegisterCa
       phone: data.phone,
       coverLetter: data.coverLetter,
       status: "На проверке",
+      telegram: data.telegram,
+      linkedin: data.linkedin,
     })
   } catch (err) {
     const constraint = uniqueViolationConstraint(err)
@@ -905,6 +909,8 @@ export type NewCandidateData = {
   title: string
   email: string
   phone: string
+  telegram: string
+  linkedin: string
   level: string
   activeSince: string
   stream: string[]
@@ -936,6 +942,8 @@ export async function createCandidate(data: NewCandidateData): Promise<RegisterC
       countryPrimary: data.countryPrimary,
       countryDesired: data.countryDesired,
       summary: data.summary,
+      telegram: data.telegram,
+      linkedin: data.linkedin,
     })
   } catch (err) {
     const constraint = uniqueViolationConstraint(err)

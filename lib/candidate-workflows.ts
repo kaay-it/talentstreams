@@ -36,6 +36,8 @@ export type UpdateCandidateData = {
   summary: string
   excludedCompanies: string[]
   excludedStreams: string[]
+  telegram: string
+  linkedin: string
 }
 
 function uniqueViolationConstraint(err: unknown): string | undefined {
@@ -119,6 +121,8 @@ export async function updateCandidateWorkflow(id: string, data: UpdateCandidateD
       summary: data.summary,
       excludedCompanies: data.excludedCompanies,
       excludedStreams: data.excludedStreams,
+      telegram: data.telegram,
+      linkedin: data.linkedin,
     })
   } catch (err) {
     const constraint = uniqueViolationConstraint(err)
