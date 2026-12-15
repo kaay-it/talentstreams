@@ -81,7 +81,10 @@ function ContactMethodIcons({
   if (telegramConnected) deliverable.add("telegram")
 
   const chosen = isContactMethod(primaryContact) ? primaryContact : null
-  const visible = CONTACT_METHOD_ORDER.filter((m) => deliverable.has(m) || m === chosen)
+  // Telegram always shows, even when neither connected nor the chosen method — it's the only
+  // icon with a click-to-copy action (the bot connect link), which the manager may need to hand
+  // an employer regardless of their preferred contact method or current connection status.
+  const visible = CONTACT_METHOD_ORDER.filter((m) => deliverable.has(m) || m === chosen || m === "telegram")
 
   const copyTelegramLink = async () => {
     const url = await getTelegramConnectUrlForEmployer(employerToken)
