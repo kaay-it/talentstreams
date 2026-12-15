@@ -871,6 +871,7 @@ export type CandidateData = {
 export async function registerCandidate(data: CandidateData): Promise<RegisterCandidateResult> {
   if (!data.name.trim()) return { ok: false, error: "Укажите имя" }
   if (!data.email.trim()) return { ok: false, error: "Укажите email" }
+  if (!data.phone.trim()) return { ok: false, error: "Укажите телефон" }
   if (data.salaryFrom !== null && (!Number.isFinite(data.salaryFrom) || data.salaryFrom < 0)) {
     return { ok: false, error: "Укажите корректную ожидаемую зарплату" }
   }

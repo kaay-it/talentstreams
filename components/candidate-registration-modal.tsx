@@ -200,9 +200,10 @@ export function CandidateRegistrationModal() {
                     />
                   </Field>
 
-                  <Field label={t.fields.phone.label}>
+                  <Field label={t.fields.phone.label} required>
                     <input
                       type="tel"
+                      required
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+_ ___ ___ ____"
