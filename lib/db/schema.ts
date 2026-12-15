@@ -179,6 +179,11 @@ export const candidates = pgTable("candidates", {
   excludedCompanies:     text("excludedCompanies").array().notNull().default([]),
   excludedStreams:       text("excludedStreams").array().notNull().default([]),
   status:                text("status").notNull().default("На проверке"),
+  // Both optional, free text (like employers.telegram/linkedin) — unlike the employer form,
+  // neither is required here: a candidate's preferred channel for talking to us doesn't gate
+  // anything downstream the way an employer's does.
+  telegram:              text("telegram").notNull().default(""),
+  linkedin:              text("linkedin").notNull().default(""),
   // ISO "YYYY-MM-DD", no time component; null = not set (candidate always passes the availability filter).
   activeSince:           date("activeSince", { mode: "string" }),
   registrationTimestamp: timestamp("registrationTimestamp").defaultNow().notNull(),
@@ -191,8 +196,10 @@ export const candidates = pgTable("candidates", {
   // (или эмбеддинга нет вовсе).
   embedding:             vector("embedding", { dimensions: 768 }),
   embeddingSourceText:   text("embeddingSourceText"),
-  // Зарплатные ожидания — optional, nullable, no UI yet (groundwork only). No currency column:
-  // not needed until a form actually collects these.
+  // Зарплатные ожидания — both optional, nullable integer, always USD (no currency column — not
+  // needed while every amount is implicitly USD, shown with a fixed "$" prefix in the UI).
+  // salaryFrom ("Ожидаемая зарплата") is collected on both the public registration form and the
+  // editor form. salaryTo ("Комфортная зарплата") is editor-only — not on the public form.
   salaryFrom:            integer("salaryFrom"),
   salaryTo:              integer("salaryTo"),
   // No resumeUrl column — candidateResumes is the sole source of truth for a candidate's resume;

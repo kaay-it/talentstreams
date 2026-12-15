@@ -42,6 +42,9 @@ export function CandidateRegistrationModal() {
   const [name, setName] = useState("")
   const [email, setEmail] = useState("")
   const [phone, setPhone] = useState("")
+  const [telegram, setTelegram] = useState("")
+  const [linkedin, setLinkedin] = useState("")
+  const [salaryFrom, setSalaryFrom] = useState("")
   const [resumeMode, setResumeMode] = useState<"file" | "url">("file")
   const [resumeFile, setResumeFile] = useState<File | null>(null)
   const [resumeUrl, setResumeUrl] = useState("")
@@ -72,6 +75,9 @@ export function CandidateRegistrationModal() {
     setName("")
     setEmail("")
     setPhone("")
+    setTelegram("")
+    setLinkedin("")
+    setSalaryFrom("")
     setResumeMode("file")
     setResumeFile(null)
     setResumeUrl("")
@@ -104,6 +110,9 @@ export function CandidateRegistrationModal() {
         name,
         email,
         phone,
+        telegram,
+        linkedin,
+        salaryFrom: salaryFrom.trim() ? Number(salaryFrom.trim()) : null,
         resumeUrl: uploadedUrl,
         resumeFilename: uploadedFilename,
         coverLetter,
@@ -191,14 +200,45 @@ export function CandidateRegistrationModal() {
                     />
                   </Field>
 
-                  <Field label={t.fields.phone.label}>
+                  <Field label={t.fields.phone.label} required>
                     <input
                       type="tel"
+                      required
                       value={phone}
                       onChange={(e) => setPhone(e.target.value)}
                       placeholder="+_ ___ ___ ____"
                       className={inputCls}
                     />
+                  </Field>
+
+                  <Field label={t.fields.telegram.label}>
+                    <div className="relative">
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 select-none text-sm text-muted-foreground">
+                        @
+                      </span>
+                      <input
+                        type="text"
+                        value={telegram}
+                        onChange={(e) => setTelegram(e.target.value.replace(/^@+/, ""))}
+                        placeholder={t.fields.telegram.placeholder}
+                        className={`${inputCls} pl-7`}
+                      />
+                    </div>
+                  </Field>
+
+                  <Field label={t.fields.linkedin.label}>
+                    <div className="relative">
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 select-none text-sm text-muted-foreground">
+                        in/
+                      </span>
+                      <input
+                        type="text"
+                        value={linkedin}
+                        onChange={(e) => setLinkedin(e.target.value.replace(/^(https?:\/\/)?(www\.)?linkedin\.com\/in\/?/, ""))}
+                        placeholder={t.fields.linkedin.placeholder}
+                        className={`${inputCls} pl-9`}
+                      />
+                    </div>
                   </Field>
 
                   <Field label={t.fields.resume.label}>
@@ -252,6 +292,22 @@ export function CandidateRegistrationModal() {
                           className={inputCls}
                         />
                       )}
+                    </div>
+                  </Field>
+
+                  <Field label={t.fields.salaryFrom.label}>
+                    <div className="relative">
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 select-none text-sm text-muted-foreground">
+                        $
+                      </span>
+                      <input
+                        type="number"
+                        min="0"
+                        value={salaryFrom}
+                        onChange={(e) => setSalaryFrom(e.target.value)}
+                        placeholder={t.fields.salaryFrom.placeholder}
+                        className={`${inputCls} pl-7`}
+                      />
                     </div>
                   </Field>
 

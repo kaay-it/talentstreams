@@ -36,6 +36,10 @@ export type UpdateCandidateData = {
   summary: string
   excludedCompanies: string[]
   excludedStreams: string[]
+  telegram: string
+  linkedin: string
+  salaryFrom: number | null
+  salaryTo: number | null
 }
 
 function uniqueViolationConstraint(err: unknown): string | undefined {
@@ -104,6 +108,12 @@ export async function pauseCandidateWorkflow(id: string): Promise<void> {
 
 export async function updateCandidateWorkflow(id: string, data: UpdateCandidateData): Promise<RegisterCandidateResult> {
   if (!data.name.trim()) return { ok: false, error: "Укажите имя" }
+  if (data.salaryFrom !== null && (!Number.isFinite(data.salaryFrom) || data.salaryFrom < 0)) {
+    return { ok: false, error: "Укажите корректную ожидаемую зарплату" }
+  }
+  if (data.salaryTo !== null && (!Number.isFinite(data.salaryTo) || data.salaryTo < 0)) {
+    return { ok: false, error: "Укажите корректную комфортную зарплату" }
+  }
   try {
     await updateCandidateFields(id, {
       name: data.name,
@@ -119,6 +129,10 @@ export async function updateCandidateWorkflow(id: string, data: UpdateCandidateD
       summary: data.summary,
       excludedCompanies: data.excludedCompanies,
       excludedStreams: data.excludedStreams,
+      telegram: data.telegram,
+      linkedin: data.linkedin,
+      salaryFrom: data.salaryFrom,
+      salaryTo: data.salaryTo,
     })
   } catch (err) {
     const constraint = uniqueViolationConstraint(err)

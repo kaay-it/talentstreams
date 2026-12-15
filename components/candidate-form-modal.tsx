@@ -296,6 +296,10 @@ export function CandidateFormModal({
   const [title, setTitle] = useState(candidate?.title ?? "")
   const [email, setEmail] = useState(candidate?.email ?? "")
   const [phone, setPhone] = useState(candidate?.phone ?? "")
+  const [telegram, setTelegram] = useState(candidate?.telegram ?? "")
+  const [linkedin, setLinkedin] = useState(candidate?.linkedin ?? "")
+  const [salaryFrom, setSalaryFrom] = useState(candidate?.salaryFrom != null ? String(candidate.salaryFrom) : "")
+  const [salaryTo, setSalaryTo] = useState(candidate?.salaryTo != null ? String(candidate.salaryTo) : "")
 
   // "none" = keep the current resume as-is (edit) / no resume yet (create); "file"/"link" = adding one.
   const [resumeAction, setResumeAction] = useState<"none" | "file" | "link">("none")
@@ -400,6 +404,10 @@ export function CandidateFormModal({
             name,
             email,
             phone,
+            telegram,
+            linkedin,
+            salaryFrom: salaryFrom.trim() ? Number(salaryFrom.trim()) : null,
+            salaryTo: salaryTo.trim() ? Number(salaryTo.trim()) : null,
             resumeUrl: finalUrl,
             resumeVersionChanged: Boolean(finalUrl && finalUrl !== currentResumeUrl),
             resumeFilename: uploadedFilename,
@@ -419,6 +427,10 @@ export function CandidateFormModal({
             title,
             email,
             phone,
+            telegram,
+            linkedin,
+            salaryFrom: salaryFrom.trim() ? Number(salaryFrom.trim()) : null,
+            salaryTo: salaryTo.trim() ? Number(salaryTo.trim()) : null,
             level,
             activeSince: toRuDate(activeSince),
             stream: selectedStreams,
@@ -528,6 +540,68 @@ export function CandidateFormModal({
                     placeholder="+_ ___ ___ ____"
                     className={inputCls}
                   />
+                </Field>
+
+                <Field label="Telegram">
+                  <div className="relative">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 select-none text-sm text-muted-foreground">
+                      @
+                    </span>
+                    <input
+                      type="text"
+                      value={telegram}
+                      onChange={(e) => setTelegram(e.target.value.replace(/^@+/, ""))}
+                      placeholder="username"
+                      className={`${inputCls} pl-7`}
+                    />
+                  </div>
+                </Field>
+
+                <Field label="LinkedIn">
+                  <div className="relative">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 select-none text-sm text-muted-foreground">
+                      in/
+                    </span>
+                    <input
+                      type="text"
+                      value={linkedin}
+                      onChange={(e) => setLinkedin(e.target.value.replace(/^(https?:\/\/)?(www\.)?linkedin\.com\/in\/?/, ""))}
+                      placeholder="username"
+                      className={`${inputCls} pl-9`}
+                    />
+                  </div>
+                </Field>
+
+                <Field label="Ожидаемая зарплата">
+                  <div className="relative">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 select-none text-sm text-muted-foreground">
+                      $
+                    </span>
+                    <input
+                      type="number"
+                      min="0"
+                      value={salaryFrom}
+                      onChange={(e) => setSalaryFrom(e.target.value)}
+                      placeholder="2000"
+                      className={`${inputCls} pl-7`}
+                    />
+                  </div>
+                </Field>
+
+                <Field label="Комфортная зарплата">
+                  <div className="relative">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 select-none text-sm text-muted-foreground">
+                      $
+                    </span>
+                    <input
+                      type="number"
+                      min="0"
+                      value={salaryTo}
+                      onChange={(e) => setSalaryTo(e.target.value)}
+                      placeholder="3000"
+                      className={`${inputCls} pl-7`}
+                    />
+                  </div>
                 </Field>
 
                 <Field label="Уровень">

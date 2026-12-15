@@ -26,6 +26,13 @@ export type Candidate = {
   summary: string
   excludedCompanies: string[]
   excludedStreams: string[]
+  telegram: string
+  linkedin: string
+  /** Desired salary, always USD (no currency column — see schema.ts). null = not provided. */
+  salaryFrom: number | null
+  /** "Комфортная зарплата" — editor-only, not collected on the public registration form
+   * (unlike salaryFrom). null = not provided. */
+  salaryTo: number | null
   status: CandidateStatus
   /** ru-RU text, e.g. "21.07.2026" — "" means not set (candidate always passes the availability
    * filter). Stored in Postgres as a native nullable date; converted at this module's boundary
@@ -58,6 +65,10 @@ function toCandidate(row: typeof candidates.$inferSelect): Candidate {
     summary: row.summary,
     excludedCompanies: row.excludedCompanies,
     excludedStreams: row.excludedStreams,
+    telegram: row.telegram,
+    linkedin: row.linkedin,
+    salaryFrom: row.salaryFrom,
+    salaryTo: row.salaryTo,
     status: row.status as CandidateStatus,
     activeSince: row.activeSince ? isoToRu(row.activeSince) : "",
     timestamp: row.registrationTimestamp.toISOString(),
@@ -252,6 +263,10 @@ export async function createCandidateRecord(data: {
   summary?: string
   excludedCompanies?: string[]
   excludedStreams?: string[]
+  telegram?: string
+  linkedin?: string
+  salaryFrom?: number | null
+  salaryTo?: number | null
 }): Promise<void> {
   await db.insert(candidates).values({
     id: data.id,
@@ -269,6 +284,10 @@ export async function createCandidateRecord(data: {
     summary: data.summary ?? "",
     excludedCompanies: data.excludedCompanies ?? [],
     excludedStreams: data.excludedStreams ?? [],
+    telegram: data.telegram ?? "",
+    linkedin: data.linkedin ?? "",
+    salaryFrom: data.salaryFrom ?? null,
+    salaryTo: data.salaryTo ?? null,
   })
 }
 
@@ -290,6 +309,10 @@ export async function updateCandidateFields(
     summary: string
     excludedCompanies: string[]
     excludedStreams: string[]
+    telegram: string
+    linkedin: string
+    salaryFrom: number | null
+    salaryTo: number | null
   }>,
 ): Promise<void> {
   const { activeSince, email, phone, ...rest } = data
