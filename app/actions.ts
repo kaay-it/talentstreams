@@ -1590,7 +1590,7 @@ export async function submitContactRequest(
     employer,
     "Ваш запрос на кандидата получен",
     buildRequestReceivedCandidateEmailHtml({ employerName: employer.name, candidateTitle: candidate?.title ?? "" }),
-    `Мы получили ваш запрос на контакт с кандидатом${candidate?.title ? ` (${candidate.title})` : ""} и скоро свяжемся с ним.`,
+    `Мы получили ваш запрос на контакт с кандидатом${candidate?.title ? ` (${candidate.title})` : ""} и скоро свяжемся с ним. Сообщим вам о результате в ближайшее время.`,
   )
 
   // Best-effort — a candidate not getting this email must never affect the contact request
