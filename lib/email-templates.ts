@@ -6,6 +6,16 @@ function escapeHtml(s: string): string {
 
 const FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial,sans-serif"
 
+/** Parenthetical role suffix for the employer-facing TASK-69 notifications below — e.g.
+ * " (Backend-разработчик)". The candidate's title/role isn't identifying on its own (the
+ * anonymous card already shows it before any request exists), but an employer who requested
+ * several candidates from the same stream needs it to tell these notifications apart. Empty
+ * title (legacy candidate with no role set) omits the parenthetical entirely. */
+function roleSuffix(candidateTitle: string): string {
+  const title = candidateTitle.trim()
+  return title ? ` (<strong>${escapeHtml(title)}</strong>)` : ""
+}
+
 /** Shared minimal wrapper for every transactional email the app sends (candidate consent-request/
  * digest, employer release follow-ups) — dark header with the "Talent/Streams" text wordmark
  * (same treatment as docs/welcome-email-template.html; no separate logo image file exists in
@@ -131,6 +141,79 @@ export function buildFollowUpFeedbackEmailHtml(): string {
  * (`/list/[listId]?e=token`) the original campaign already used for both "view it" and
  * "leave a request" — the subscription page serves both purposes on one page, there's no
  * second, different link to point to. */
+/** Auto-reply sent the moment an employer submits a contact request for a specific candidate
+ * (submitContactRequest(), app/actions.ts) — confirms receipt before the manager has even
+ * looked at it. Separate text from buildRequestReceivedGeneralEmailHtml() below: this one
+ * names a concrete next step (checking with the candidate), the general one doesn't. */
+export function buildRequestReceivedCandidateEmailHtml(params: { employerName: string; candidateTitle: string }): string {
+  const name = escapeHtml(params.employerName)
+  const body = `
+    <p style="margin:0 0 16px;font-size:14px;color:#374151;line-height:1.65">${name}, добрый день!</p>
+    <p style="margin:0 0 16px;font-size:14px;color:#374151;line-height:1.65">
+      Мы получили ваш запрос на контакт с кандидатом${roleSuffix(params.candidateTitle)}. Свяжемся с ним и уточним готовность поделиться резюме и контактами.
+    </p>
+    <p style="margin:0;font-size:14px;color:#374151;line-height:1.65">
+      Сообщим вам о результате в ближайшее время.<br>С уважением,<br>команда TalentStreams
+    </p>
+  `
+  return buildEmailHtml(body)
+}
+
+/** Auto-reply sent the moment an employer submits a general inquiry, not tied to a candidate
+ * (submitGeneralInquiry(), app/actions.ts) — see buildRequestReceivedCandidateEmailHtml() above
+ * for the candidate-specific counterpart. */
+export function buildRequestReceivedGeneralEmailHtml(params: { employerName: string }): string {
+  const name = escapeHtml(params.employerName)
+  const body = `
+    <p style="margin:0 0 16px;font-size:14px;color:#374151;line-height:1.65">${name}, добрый день!</p>
+    <p style="margin:0 0 16px;font-size:14px;color:#374151;line-height:1.65">
+      Мы получили ваш запрос и скоро свяжемся с вами.
+    </p>
+    <p style="margin:0;font-size:14px;color:#374151;line-height:1.65">
+      С уважением,<br>команда TalentStreams
+    </p>
+  `
+  return buildEmailHtml(body)
+}
+
+/** Sent when the manager sets a contact request's status to "Кандидату не интересно"
+ * (setContactRequestStatus(), app/actions.ts) — the employer never learned the candidate's
+ * name in the first place (anonymous card until consent), so nothing identifying is named
+ * here either, only the stream for context. */
+export function buildCandidateDeclinedEmailHtml(params: { employerName: string; streamName: string; candidateTitle: string }): string {
+  const name = escapeHtml(params.employerName)
+  const stream = escapeHtml(params.streamName)
+  const body = `
+    <p style="margin:0 0 16px;font-size:14px;color:#374151;line-height:1.65">${name}, добрый день!</p>
+    <p style="margin:0 0 16px;font-size:14px;color:#374151;line-height:1.65">
+      Мы связались с кандидатом${roleSuffix(params.candidateTitle)} по вашему запросу в стриме <strong>${stream}</strong> — к сожалению, на данный момент он не готов продолжить общение и поделиться резюме.
+    </p>
+    <p style="margin:0;font-size:14px;color:#374151;line-height:1.65">
+      Если появятся похожие кандидаты, обязательно пришлём вам подборку.<br>С уважением,<br>команда TalentStreams
+    </p>
+  `
+  return buildEmailHtml(body)
+}
+
+/** Sent when the manager sets a contact request's status to "Кандидату интересно"
+ * (setContactRequestStatus(), app/actions.ts) — the candidate's resume (the version whose
+ * filename starts with "TalentStreams_") rides along as an attachment on this same email,
+ * so the body just names that it's there rather than repeating a link. */
+export function buildCandidateInterestedEmailHtml(params: { employerName: string; streamName: string; candidateTitle: string }): string {
+  const name = escapeHtml(params.employerName)
+  const stream = escapeHtml(params.streamName)
+  const body = `
+    <p style="margin:0 0 16px;font-size:14px;color:#374151;line-height:1.65">${name}, добрый день!</p>
+    <p style="margin:0 0 16px;font-size:14px;color:#374151;line-height:1.65">
+      Хорошие новости — кандидат${roleSuffix(params.candidateTitle)} по вашему запросу в стриме <strong>${stream}</strong> согласился поделиться резюме и контактами. Резюме — во вложении к этому письму.
+    </p>
+    <p style="margin:0;font-size:14px;color:#374151;line-height:1.65">
+      Дальше вы можете общаться с кандидатом напрямую.<br>С уважением,<br>команда TalentStreams
+    </p>
+  `
+  return buildEmailHtml(body)
+}
+
 export function buildFollowUpReminderEmailHtml(params: { employerName: string; streamName: string; listUrl: string }): string {
   const name = escapeHtml(params.employerName)
   const stream = escapeHtml(params.streamName)

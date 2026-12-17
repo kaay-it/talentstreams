@@ -1,6 +1,6 @@
 "use client"
 
-import { useTransition } from "react"
+import { useState, useTransition } from "react"
 import { setContactRequestStatus } from "@/app/actions"
 import type { ContactRequest, ContactRequestStatus } from "@/lib/db/contact-requests"
 
@@ -95,10 +95,13 @@ function RequestRow({
   showCandidate: boolean
 }) {
   const [isPending, startTransition] = useTransition()
+  const [warning, setWarning] = useState<string | null>(null)
 
   const handleStatusChange = (status: ContactRequestStatus) => {
+    setWarning(null)
     startTransition(async () => {
-      await setContactRequestStatus(req.id, status)
+      const result = await setContactRequestStatus(req.id, status)
+      setWarning(result.warning ?? null)
     })
   }
 
@@ -156,6 +159,7 @@ function RequestRow({
             <option key={s} value={s}>{s}</option>
           ))}
         </select>
+        {warning && <p className="mt-1 max-w-[220px] text-xs text-amber-600">{warning}</p>}
       </div>
     </div>
   )

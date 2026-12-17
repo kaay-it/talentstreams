@@ -75,6 +75,46 @@ export async function getContactRequests(): Promise<ContactRequest[]> {
   }))
 }
 
+/** Single contact request by id — used by setContactRequestStatus() (app/actions.ts, TASK-69)
+ * to resolve employerToken/candidateId/stream right after a status change, without
+ * re-reading the whole table via getContactRequests(). */
+export async function getContactRequestById(id: string): Promise<ContactRequest | null> {
+  const rows = await db
+    .select({
+      id: contactRequests.id,
+      timestamp: contactRequests.timestamp,
+      listId: contactRequests.listId,
+      candidateId: contactRequests.candidateId,
+      employerToken: contactRequests.employerToken,
+      status: contactRequests.status,
+      streamName: streams.name,
+      employerName: employers.name,
+      employerCompany: companies.name,
+      employerEmail: employers.email,
+    })
+    .from(contactRequests)
+    .innerJoin(employers, eq(contactRequests.employerToken, employers.token))
+    .leftJoin(companies, eq(employers.companyId, companies.id))
+    .leftJoin(streams, eq(contactRequests.streamId, streams.id))
+    .where(eq(contactRequests.id, id))
+    .limit(1)
+
+  const r = rows[0]
+  if (!r) return null
+  return {
+    id: r.id,
+    timestamp: r.timestamp.toISOString(),
+    listId: r.listId,
+    stream: r.streamName ?? "",
+    candidateId: r.candidateId ?? "",
+    employerToken: r.employerToken,
+    employerName: r.employerName,
+    company: r.employerCompany ?? "",
+    employerEmail: r.employerEmail,
+    status: r.status as ContactRequestStatus,
+  }
+}
+
 export async function updateContactRequestStatus(id: string, status: ContactRequestStatus): Promise<void> {
   await db.update(contactRequests).set({ status }).where(eq(contactRequests.id, id))
 }
