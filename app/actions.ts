@@ -1495,12 +1495,19 @@ export async function setContactRequestStatus(id: string, status: ContactRequest
   if (request) {
     const employer = await getEmployerByToken(request.employerToken)
     if (employer) {
+      // Candidate's title/role (e.g. "Backend-разработчик") — not identifying on its own (the
+      // anonymous card already shows it before any request is made), but an employer who
+      // requested several candidates from the same stream needs it to tell these notifications
+      // apart: without it, two "кандидат не готов продолжить"/"кандидат согласился" emails about
+      // different people read as the same message.
+      const candidateTitle = request.candidateId ? (await getCandidateById(request.candidateId))?.title ?? "" : ""
+
       if (status === "Кандидату не интересно") {
         await notifyEmployer(
           employer,
           "Кандидат не готов продолжить",
-          buildCandidateDeclinedEmailHtml({ employerName: employer.name, streamName: request.stream }),
-          `К сожалению, кандидат по вашему запросу в стриме ${request.stream} пока не готов продолжить общение.`,
+          buildCandidateDeclinedEmailHtml({ employerName: employer.name, streamName: request.stream, candidateTitle }),
+          `К сожалению, кандидат${candidateTitle ? ` (${candidateTitle})` : ""} по вашему запросу в стриме ${request.stream} пока не готов продолжить общение.`,
         )
       } else if (status === "Кандидату интересно") {
         const versions = request.candidateId ? await getResumeVersions(request.candidateId) : []
@@ -1518,8 +1525,8 @@ export async function setContactRequestStatus(id: string, status: ContactRequest
         await notifyEmployer(
           employer,
           "Кандидат готов — резюме во вложении",
-          buildCandidateInterestedEmailHtml({ employerName: employer.name, streamName: request.stream }),
-          `Кандидат по вашему запросу в стриме ${request.stream} согласился поделиться резюме — отправили его вам на почту.`,
+          buildCandidateInterestedEmailHtml({ employerName: employer.name, streamName: request.stream, candidateTitle }),
+          `Кандидат${candidateTitle ? ` (${candidateTitle})` : ""} по вашему запросу в стриме ${request.stream} согласился поделиться резюме — отправили его вам на почту.`,
           [{ filename: resume.filename, contentBase64: Buffer.from(file.bytes).toString("base64") }],
         )
       }
@@ -1574,17 +1581,21 @@ export async function submitContactRequest(
     employerToken,
   })
 
+  // Fetched once, reused below for the candidate's own consent email too. Title/role (not
+  // identifying — already shown on the anonymous card) lets the employer tell this confirmation
+  // apart from others if they requested several candidates from the same stream.
+  const candidate = await getCandidateById(candidateId)
+
   await notifyEmployer(
     employer,
     "Ваш запрос на кандидата получен",
-    buildRequestReceivedCandidateEmailHtml({ employerName: employer.name }),
-    "Мы получили ваш запрос на контакт с кандидатом и скоро свяжемся с ним.",
+    buildRequestReceivedCandidateEmailHtml({ employerName: employer.name, candidateTitle: candidate?.title ?? "" }),
+    `Мы получили ваш запрос на контакт с кандидатом${candidate?.title ? ` (${candidate.title})` : ""} и скоро свяжемся с ним.`,
   )
 
   // Best-effort — a candidate not getting this email must never affect the contact request
   // itself, which is already written above. Only the employer's company is named, never the
   // employer (name/email/phone) — hard rule, decided with the user.
-  const candidate = await getCandidateById(candidateId)
   if (candidate?.email) {
     const candidateFromEmail = process.env.SENDPULSE_CANDIDATE_FROM_EMAIL
     if (candidateFromEmail) {
