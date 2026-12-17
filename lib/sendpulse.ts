@@ -622,12 +622,18 @@ export async function sendWhatsAppReleaseTemplate(phone: string, bodyParams: str
  *
  * Best-effort: never throws, returns false and logs on any failure — a candidate not getting
  * this email must never block or roll back the action that triggered it.
+ *
+ * `attachments` (TASK-69, e.g. the candidate's resume on "Кандидату интересно") — SendPulse's
+ * documented `/smtp/emails` format is an object keyed by filename with Base64 content as the
+ * value, not an array; each entry here is folded into that shape before the request. Not
+ * verified against a real send yet (see TASK-69 in docs/backlog.adoc).
  */
 export async function sendTransactionalEmail(
   to: { email: string; name?: string },
   subject: string,
   html: string,
   from: { email: string; name: string },
+  attachments?: { filename: string; contentBase64: string }[],
 ): Promise<boolean> {
   try {
     const token = await getToken()
@@ -639,6 +645,9 @@ export async function sendTransactionalEmail(
         to: [to],
         html: Buffer.from(html, "utf-8").toString("base64"),
         auto_plain_text: true,
+        ...(attachments?.length && {
+          attachments: Object.fromEntries(attachments.map((a) => [a.filename, a.contentBase64])),
+        }),
       },
     })
     const res = await spPost(

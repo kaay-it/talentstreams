@@ -29,7 +29,7 @@ import {
   type ReleaseViewSource,
   campaignNameFor, isoToRu,
 } from "@/lib/db/mailing-lists"
-import { appendContactRequest, updateContactRequestStatus, getEmployerTokensWithRequestForList, reassignContactRequestsToSurvivor, type ContactRequestStatus } from "@/lib/db/contact-requests"
+import { appendContactRequest, updateContactRequestStatus, getContactRequestById, getEmployerTokensWithRequestForList, reassignContactRequestsToSurvivor, type ContactRequestStatus } from "@/lib/db/contact-requests"
 import { addResumeVersion, getResumeVersions, deleteResumeVersions, deleteResumeVersion, reassignResumesToSurvivor, type ResumeVersion } from "@/lib/db/resumes"
 export type { ResumeVersion, ResumeVersionKind } from "@/lib/db/resumes"
 import { updateStreamRecord, createStreamRecord, deleteStreamRecord, getStreamIdByName, getStreamById } from "@/lib/db/streams"
@@ -74,8 +74,12 @@ import {
 } from "@/lib/db/release-follow-ups"
 import { spPost, spGet, spDelete, addToAddressBook, removeFromAddressBook, getToken, getOrCreateBook, getBookId, telegramConnectUrl, sendTelegramToEmployer, enableTelegramContact, disableTelegramContact, deleteTelegramContact, sendTransactionalEmail, getCampaignSendDate, getCampaignEmailStatus, sendWhatsAppReleaseTemplate } from "@/lib/sendpulse"
 import { isGeminiConfigured, embedTexts } from "@/lib/gemini"
-import { buildConsentRequestEmailHtml, buildDigestEmailHtml, buildFollowUpFeedbackEmailHtml, buildFollowUpReminderEmailHtml } from "@/lib/email-templates"
+import {
+  buildConsentRequestEmailHtml, buildDigestEmailHtml, buildFollowUpFeedbackEmailHtml, buildFollowUpReminderEmailHtml,
+  buildRequestReceivedCandidateEmailHtml, buildRequestReceivedGeneralEmailHtml, buildCandidateDeclinedEmailHtml, buildCandidateInterestedEmailHtml,
+} from "@/lib/email-templates"
 import { isOwnFileUrl, resolveBlobUrl } from "@/lib/blob"
+import { fetchResumeBlobBytes } from "@/lib/resume-blob"
 import { previewCandidatesImport as previewImport, importCandidatesFromSheet, type ImportPreview, type ImportResult } from "@/lib/sheets-import"
 export type { ImportPreview, ImportResult, ImportRow, ImportSkipped } from "@/lib/sheets-import"
 import {
@@ -1459,10 +1463,71 @@ export async function getTelegramConnectUrlForEmployer(token: string): Promise<s
   return telegramConnectUrl(token)
 }
 
-export async function setContactRequestStatus(id: string, status: ContactRequestStatus): Promise<void> {
+/** Email + Telegram (if the employer's bot contact is connected — sendTelegramToEmployer()
+ * already no-ops otherwise) fan-out used by the TASK-69 auto-reply/status notifications below.
+ * Best-effort on both legs — never throws, a notification failing must never affect the
+ * contact-request write or status change that triggered it. */
+async function notifyEmployer(
+  employer: { token: string; name: string; email: string },
+  subject: string,
+  html: string,
+  telegramText: string,
+  attachments?: { filename: string; contentBase64: string }[],
+): Promise<void> {
+  const employerFromEmail = process.env.SENDPULSE_EMPLOYER_FROM_EMAIL
+  if (employerFromEmail) {
+    await sendTransactionalEmail(
+      { email: employer.email, name: employer.name },
+      subject,
+      html,
+      { email: employerFromEmail, name: process.env.SENDPULSE_EMPLOYER_FROM_NAME || "Talent Streams Partner" },
+      attachments,
+    )
+  }
+  await sendTelegramToEmployer(employer.token, telegramText)
+}
+
+export async function setContactRequestStatus(id: string, status: ContactRequestStatus): Promise<{ warning?: string }> {
   await requireEditorAuth()
   await updateContactRequestStatus(id, status)
+
+  const request = await getContactRequestById(id)
+  if (request) {
+    const employer = await getEmployerByToken(request.employerToken)
+    if (employer) {
+      if (status === "Кандидату не интересно") {
+        await notifyEmployer(
+          employer,
+          "Кандидат не готов продолжить",
+          buildCandidateDeclinedEmailHtml({ employerName: employer.name, streamName: request.stream }),
+          `К сожалению, кандидат по вашему запросу в стриме ${request.stream} пока не готов продолжить общение.`,
+        )
+      } else if (status === "Кандидату интересно") {
+        const versions = request.candidateId ? await getResumeVersions(request.candidateId) : []
+        const resume = versions.find((v) => v.kind === "file" && v.filename.startsWith("TalentStreams_"))
+        if (!resume) {
+          revalidatePath("/editor")
+          return { warning: "У кандидата нет версии резюме с именем, начинающимся на TalentStreams_ — письмо работодателю не отправлено." }
+        }
+        const blobUrl = resolveBlobUrl(resume.url)
+        const file = blobUrl ? await fetchResumeBlobBytes(blobUrl) : null
+        if (!file) {
+          revalidatePath("/editor")
+          return { warning: "Не удалось загрузить файл резюме из хранилища — письмо работодателю не отправлено." }
+        }
+        await notifyEmployer(
+          employer,
+          "Кандидат готов — резюме во вложении",
+          buildCandidateInterestedEmailHtml({ employerName: employer.name, streamName: request.stream }),
+          `Кандидат по вашему запросу в стриме ${request.stream} согласился поделиться резюме — отправили его вам на почту.`,
+          [{ filename: resume.filename, contentBase64: Buffer.from(file.bytes).toString("base64") }],
+        )
+      }
+    }
+  }
+
   revalidatePath("/editor")
+  return {}
 }
 
 export async function submitGeneralInquiry(listId: string, employerToken: string): Promise<void> {
@@ -1480,6 +1545,13 @@ export async function submitGeneralInquiry(listId: string, employerToken: string
     candidateId: "",
     employerToken,
   })
+
+  await notifyEmployer(
+    employer,
+    "Ваш запрос получен",
+    buildRequestReceivedGeneralEmailHtml({ employerName: employer.name }),
+    "Мы получили ваш запрос и скоро свяжемся с вами.",
+  )
 }
 
 export async function submitContactRequest(
@@ -1501,6 +1573,13 @@ export async function submitContactRequest(
     candidateId,
     employerToken,
   })
+
+  await notifyEmployer(
+    employer,
+    "Ваш запрос на кандидата получен",
+    buildRequestReceivedCandidateEmailHtml({ employerName: employer.name }),
+    "Мы получили ваш запрос на контакт с кандидатом и скоро свяжемся с ним.",
+  )
 
   // Best-effort — a candidate not getting this email must never affect the contact request
   // itself, which is already written above. Only the employer's company is named, never the
