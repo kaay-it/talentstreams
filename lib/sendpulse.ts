@@ -623,10 +623,15 @@ export async function sendWhatsAppReleaseTemplate(phone: string, bodyParams: str
  * Best-effort: never throws, returns false and logs on any failure — a candidate not getting
  * this email must never block or roll back the action that triggered it.
  *
- * `attachments` (TASK-69, e.g. the candidate's resume on "Кандидату интересно") — SendPulse's
- * documented `/smtp/emails` format is an object keyed by filename with Base64 content as the
- * value, not an array; each entry here is folded into that shape before the request. Not
- * verified against a real send yet (see TASK-69 in docs/backlog.adoc).
+ * `attachments` (TASK-69, e.g. the candidate's resume on "Кандидату интересно") — goes out as
+ * SendPulse's `attachments_binary` field, NOT the plainly-named `attachments` field. Real bug
+ * caught live: a manager's actual send produced a PDF Adobe Acrobat rejected as "not a valid PDF
+ * file / corrupted as email attachment" — SendPulse's own OpenAPI spec
+ * (api.sendpulse.com/.well-known/openapi/smtp.yaml) documents `attachments_binary` explicitly as
+ * "Filename to Base64 content mapping" but gives no encoding at all for `attachments`, so the
+ * Base64 string this function builds was being embedded under the wrong field and SendPulse
+ * (reasonably) didn't treat it as Base64. Each entry is folded into the `{filename: base64}`
+ * shape `attachments_binary` expects.
  */
 export async function sendTransactionalEmail(
   to: { email: string; name?: string },
@@ -646,7 +651,7 @@ export async function sendTransactionalEmail(
         html: Buffer.from(html, "utf-8").toString("base64"),
         auto_plain_text: true,
         ...(attachments?.length && {
-          attachments: Object.fromEntries(attachments.map((a) => [a.filename, a.contentBase64])),
+          attachments_binary: Object.fromEntries(attachments.map((a) => [a.filename, a.contentBase64])),
         }),
       },
     })
